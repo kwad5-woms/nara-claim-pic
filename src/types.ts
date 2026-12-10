@@ -45,7 +45,7 @@ export interface ClaimDetail {
   documents: { label: string; file: string | null }[]
 }
 
-export type ClaimStatus = Decision['status'] | 'validation'
+export type ClaimStatus = Decision['status']
 
 export interface TimelineEntry {
   stage: string

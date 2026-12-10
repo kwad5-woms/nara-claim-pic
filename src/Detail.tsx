@@ -2,7 +2,7 @@ import { ArrowLeft, Check, Eye, FileText, MapPin, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Claim, ClaimDetail, Finalize } from './types'
 import { Badge, Modal } from './ui'
-import { claimStatus, dateTimeFormat, inQueue } from './fixtures'
+import { claimStatus, inQueue } from './fixtures'
 import { navigateLink } from './router'
 import DecisionDialog from './DecisionDialog'
 
@@ -134,14 +134,6 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
       </div>
       <p className="validation-note">{validation.note}</p>
       <small className="validation-meta">{validation.reviewer} &nbsp;·&nbsp; {validation.at}</small>
-    </section>
-
-    <section className="card detail-card claim-timeline">
-      <h2>05 · Timeline klaim</h2>
-      <ol>{claim.workflow.timeline.map(entry => <li key={entry.stage}>
-        <div><b>{entry.stage}</b><span className="timeline-status">{entry.status}</span></div>
-        <small>{entry.at ? dateTimeFormat.format(new Date(entry.at)) + ' WIB' : 'Belum dijalankan'}</small>
-      </li>)}</ol>
     </section>
 
     <section className="card decision-bar">

@@ -7,8 +7,8 @@ export function Brand() {
 }
 
 export function Badge({ status, shield = false }: { status: ClaimStatus | Validation['status']; shield?: boolean }) {
-  const Icon = shield ? ShieldCheck : ['pending', 'PENDING', 'validation'].includes(status) ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' ? X : Check
-  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Need approval' : status === 'validation' || status === 'PENDING' ? 'Dalam validasi' : status}</span>
+  const Icon = shield ? ShieldCheck : ['pending', 'PENDING'].includes(status) ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' ? X : Check
+  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Need approval' : status === 'PENDING' ? 'Menunggu pemeriksaan' : status}</span>
 }
 
 export function Heading({ eyebrow, title, text, aside }: { eyebrow: string; title: string; text?: string; aside?: ReactNode }) {

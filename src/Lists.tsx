@@ -6,7 +6,6 @@ import type { Claim, ClaimStatus } from './types'
 import { Badge, Heading } from './ui'
 
 const statusCards = [
-  { status: 'validation', label: 'Dalam Validasi', note: 'Sedang diperiksa Validator', icon: ShieldCheck },
   { status: 'pending', label: 'Need Approval', note: 'Belum diputuskan PIC', icon: Clock3 },
   { status: 'APPROVED', label: 'APPROVED', note: 'Diteruskan untuk Cetak SPK', icon: Check },
   { status: 'REVISE', label: 'REVISE', note: 'Perlu revisi', icon: RotateCcw },
@@ -104,7 +103,7 @@ export function InboxPage({ claims }: { claims: Claim[] }) {
   const pending = claims.filter(inQueue)
   const rows = pending.filter(c => (vehicle === 'Semua kendaraan' || c.vehicle === vehicle) && (c.id + ' ' + c.applicant).toLowerCase().includes(query.trim().toLowerCase()))
   return <>
-    <Heading eyebrow="Antrean klaim" title="Pengajuan Masuk" text="Tinjau pengajuan yang menunggu keputusan PIC Insurance."/>
+    <Heading eyebrow="Antrean klaim" title="Claim Inbox" text="Tinjau pengajuan yang menunggu keputusan PIC Insurance."/>
     <section className="card inbox-note"><span className="tile"><ShieldCheck/></span><div><b>Hanya klaim berstatus VALID</b><p>Klaim yang sudah diputuskan otomatis berpindah ke Claim History.</p></div></section>
     <section className="card table-card"><header className="table-head"><h2>Daftar pengajuan</h2><div className="controls">
       <label className="search"><Search size={16}/><input aria-label="Cari nomor klaim atau pemohon" placeholder="Cari nomor klaim atau pemohon" value={query} onChange={e => setQuery(e.target.value)}/></label>
@@ -123,7 +122,7 @@ export function HistoryPage({ claims, notice }: { claims: Claim[]; notice: strin
   const rows = claims.flatMap(c => c.decision.status === 'pending' || (status !== 'Semua status' && c.decision.status !== status) ? [] : [{ claim: c, decision: c.decision }])
     .sort((a,b) => b.decision.at.localeCompare(a.decision.at))
   return <>
-    <Heading eyebrow="Arsip klaim" title="Riwayat Keputusan" text="Lihat keputusan PIC dan catatan yang diteruskan ke Validator."/>
+    <Heading eyebrow="Arsip klaim" title="Claim History" text="Lihat keputusan PIC dan catatan yang diteruskan ke Validator."/>
     {notice && <div className="card notice" role="status"><Check/>{notice}</div>}
     <section className="card table-card"><header className="table-head"><h2>Keputusan klaim</h2><div className="controls"><small>{status}</small>
       <Filter label="Filter status" name="Keputusan" value={status} options={['Semua status','APPROVED','REVISE','REJECTED']} change={setStatus}/></div></header>
