@@ -9,12 +9,15 @@ import { demoAccount, initialClaims, inQueue } from './fixtures'
 import type { Finalize } from './types'
 import './App.css'
 
-const navigation = [
+const workspaceNav = [
   { path: 'dashboard', title: 'Dashboard', icon: LayoutDashboard },
-  { path: 'pengajuan', title: 'Pengajuan Masuk', icon: Inbox },
-  { path: 'riwayat', title: 'Riwayat Keputusan', icon: History },
-  { path: 'profil', title: 'Profil', icon: UserRound },
+  { path: 'pengajuan', title: 'Claim Inbox', icon: Inbox },
+  { path: 'riwayat', title: 'Claim History', icon: History },
 ]
+const accountNav = [
+  { path: 'profil', title: 'Profile', icon: UserRound },
+]
+const navigation = [...workspaceNav, ...accountNav]
 function subscribeRoute(listener: () => void) {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
@@ -58,10 +61,12 @@ export default function App() {
   }} />
   return <div className={'shell ' + (page === 'dashboard' ? 'dashboard-shell' : '')}>
     <aside className="sidebar"><Brand/><nav aria-label="Workspace"><span className="small-label">Workspace</span>
-      {navigation.map(({ path, title: label, icon: Icon }) => <a key={path} href={'#/' + path} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
+      {workspaceNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'#/' + path} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
+      <span className="small-label nav-group">Account</span>
+      {accountNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'#/' + path} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
+      <button onClick={logout}><LogOut/>Logout</button>
     </nav>
     <div className="account"><div className="identity"><span className="tile gray"><UserRound/></span><div><b>{demoAccount.name}</b><small>{demoAccount.role}</small></div></div>
-      <button onClick={logout}><LogOut/>Keluar</button>
     </div></aside>
     <div className="workspace"><header className="topbar"><div>Insurance Portal <span>/</span> <b>{title}</b></div><div className="topbar-user"><span className="demo-tag"><ShieldCheck size={13}/>Mode demo</span><span className="tile gray" title={demoAccount.name}><UserRound/></span></div></header>
       <main className="workspace-content">

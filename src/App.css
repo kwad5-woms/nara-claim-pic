@@ -23,6 +23,7 @@
 .valid, .demo-tag { background: var(--light-blue); color: var(--ink-blue); }
 .pending { background: #f1ede7; color: #713c11; }
 .approved { background: #e9efeb; color: var(--green); }
+.revise { background: #fff1e6; color: #c2410c; }
 .rejected, .invalid { background: #f4e7ec; color: var(--wine); }
 .card { background: white; border: 1px solid var(--line); border-radius: 12px; }
 .section-head, .page-heading, .topbar, .table-head, .decision-bar, .modal-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -34,13 +35,14 @@
 .sidebar > .brand { padding-left: 6px; }
 .sidebar nav { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 28px; }
 .sidebar nav > span { padding-left: 12px; margin-bottom: 12px; }
+.sidebar nav .nav-group { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .sidebar nav a, .sidebar nav button, .account button { display: flex; align-items: center; gap: 10px; color: inherit; width: 100%; padding: 0 11px; height: 46px; font-weight: 500; text-align: left; border-radius: 8px; }
 .sidebar nav a, .sidebar nav button { margin-bottom: 12px; }
 .sidebar svg:not(.brand-icon svg) { color: var(--muted); }
 .sidebar nav a.active { background: #e5eefe; color: var(--ink-blue); font-weight: 700; }
 .sidebar nav a.active svg, .sidebar .identity svg { color: var(--blue); }
 .sidebar nav a.active::after { content: ''; margin-left: auto; width: 5px; height: 17px; background: var(--blue); border-radius: 4px; }
-.sidebar nav a:hover, .account button:hover { background: var(--surface); text-decoration: none; }
+.sidebar nav a:hover, .sidebar nav button:hover, .account button:hover { background: var(--surface); text-decoration: none; }
 .account { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); }
 .identity { display: flex; align-items: center; gap: 10px; padding-left: 7px; }
 .identity small { display: block; color: var(--muted); font-size: 11px; }
@@ -61,7 +63,7 @@
 .calendar svg { color: var(--blue); }
 
 /* Dashboard and tables */
-.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
 .metric { height: 112px; padding: 12px 16px; }
 .metric > div { display: flex; align-items: center; justify-content: space-between; font-weight: 550; color: #454853; }
 .metric .tile { width: 30px; height: 30px; }
@@ -77,6 +79,7 @@
 .track > div { height: 100%; border-radius: inherit; }
 .track .pending { background: var(--blue); }
 .track .approved { background: var(--green); }
+.track .revise { background: #c2410c; }
 .track .rejected { background: var(--wine); }
 .axis { display: flex; justify-content: space-between; margin: 4px 27px 0 140px; font-size: 10px; color: var(--muted); }
 .queue-card { padding: 14px 17px; }
@@ -247,6 +250,7 @@ button.doc-row:hover, .photo-row:hover { background: #edf3ff; }
   th,td { padding-left: 10px; }
   .table-scroll table { min-width: 800px; }
   .search { width: 225px; }
+  .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .info-grid { grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
 }
 @media (max-width: 900px) {

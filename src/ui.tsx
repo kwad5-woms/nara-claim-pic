@@ -1,4 +1,4 @@
-import { Check, Clock3, ShieldCheck, X } from 'lucide-react'
+import { Check, Clock3, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Decision } from './types'
 
@@ -7,7 +7,7 @@ export function Brand() {
 }
 
 export function Badge({ status, shield = false }: { status: Decision['status'] | 'VALID' | 'INVALID'; shield?: boolean }) {
-  const Icon = shield ? ShieldCheck : status === 'pending' ? Clock3 : status === 'REJECTED' || status === 'INVALID' ? X : Check
+  const Icon = shield ? ShieldCheck : status === 'pending' ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' || status === 'INVALID' ? X : Check
   return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Menunggu approval' : status}</span>
 }
 

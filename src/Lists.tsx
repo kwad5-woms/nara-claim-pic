@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Check, Clock3, FileText, Inbox, ListFilter, Search, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Clock3, FileText, Inbox, ListFilter, RotateCcw, Search, ShieldCheck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { inQueue } from './fixtures'
 import type { Claim } from './types'
@@ -7,6 +7,7 @@ import { Badge, Heading } from './ui'
 const statusCards = [
   { status: 'pending', label: 'Menunggu Approval', note: 'Belum diputuskan PIC', icon: Clock3 },
   { status: 'APPROVED', label: 'APPROVED', note: 'Diteruskan untuk Cetak SPK', icon: Check },
+  { status: 'REVISE', label: 'REVISE', note: 'Perlu revisi', icon: RotateCcw },
   { status: 'REJECTED', label: 'REJECTED', note: 'Kembali untuk validasi ulang', icon: X },
 ] as const
 
@@ -77,7 +78,7 @@ export function HistoryPage({ claims, notice }: { claims: Claim[]; notice: strin
     <Heading eyebrow="Arsip klaim" title="Riwayat Keputusan" text="Lihat keputusan PIC dan catatan yang diteruskan ke Validator."/>
     {notice && <div className="card notice" role="status"><Check/>{notice}</div>}
     <section className="card table-card"><header className="table-head"><h2>Keputusan klaim</h2><div className="controls"><small>{status}</small>
-      <Filter label="Filter status" name="Keputusan" value={status} options={['Semua status','APPROVED','REJECTED']} change={setStatus}/></div></header>
+      <Filter label="Filter status" name="Keputusan" value={status} options={['Semua status','APPROVED','REVISE','REJECTED']} change={setStatus}/></div></header>
       <Table headings={['No. klaim','Tgl. keputusan','Pemohon','Kendaraan','Keputusan','Remarks / Catatan PIC']} widths={[13.3,12.8,14.7,14.6,11.1,33.5]} className="history-table">
         {rows.map(({ claim: c, decision: d }) => <tr key={c.id}><td className="id">{c.id}</td><td>{dateFormat.format(new Date(d.at))}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={d.status}/></td><td>{d.remarks}</td></tr>)}
         {!rows.length && <tr><td className="empty" colSpan={6}>Belum ada keputusan dengan status ini.</td></tr>}

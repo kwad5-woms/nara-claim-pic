@@ -6,11 +6,11 @@ export interface Validation {
 }
 
 export interface RecordedDecision {
-  status: 'APPROVED' | 'REJECTED'
+  status: 'APPROVED' | 'REJECTED' | 'REVISE'
   by: string
   at: string
   remarks: string
-  followUp: 'Cetak SPK' | 'Validasi ulang'
+  followUp: 'Cetak SPK' | 'Validasi ulang' | 'Perlu revisi'
 }
 
 export type Decision = { status: 'pending' } | RecordedDecision
