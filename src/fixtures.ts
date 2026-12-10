@@ -7,7 +7,12 @@ export const demoAccount = {
   role: 'PIC Insurance',
   status: 'Aktif',
 }
-export const reasons = ['Perjelas foto kerusakan.', 'Verifikasi kembali data kejadian.'] as const
+export const reasons = [
+  'Dokumen pendukung belum lengkap.',
+  'Nomor polisi tidak sesuai dengan STNK.',
+  'Perjelas foto kerusakan.',
+  'Verifikasi kembali data kejadian.',
+] as const
 
 export function recordDecision(status: RecordedDecision['status'], remarks: string, at = '2026-11-24T13:00:00+07:00'): RecordedDecision {
   const followUp = status === 'APPROVED' ? 'Cetak SPK' : status === 'REVISE' ? 'Perlu revisi' : 'Validasi ulang'

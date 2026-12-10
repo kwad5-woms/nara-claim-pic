@@ -115,7 +115,7 @@ export function InboxPage({ claims }: { claims: Claim[] }) {
       <Filter key={resetKey} label="Filter" name="Kendaraan" value={vehicle} options={['Semua kendaraan', ...new Set(pending.map(c => c.vehicle))]} change={setVehicle}/>
       <button className="btn" onClick={() => {setQuery(''); setVehicle('Semua kendaraan'); setResetKey(resetKey + 1)}}>Reset</button>
     </div></header>
-    <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','No. polisi','Status','Aksi']} widths={[13.6,12.6,14.8,14.6,11.8,11.4,21.2]} className="inbox-table">
+    <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','No. polisi','Status','Aksi']} widths={[15,13,16,16,13,12,15]} className="inbox-table">
       {rows.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td>{c.plate}</td><td><Badge status={c.validation.status}/></td><td><DetailLink claim={c}/></td></tr>)}
       {!rows.length && <tr><td colSpan={7} className="empty">{pending.length ? 'Tidak ada pengajuan yang cocok.' : 'Tidak ada pengajuan yang menunggu keputusan.'}</td></tr>}
     </Table><footer>Menampilkan klaim VALID yang belum diputuskan.</footer></section>
