@@ -8,7 +8,7 @@ export function Brand() {
 
 export function Badge({ status, shield = false }: { status: Decision['status'] | 'VALID' | 'INVALID'; shield?: boolean }) {
   const Icon = shield ? ShieldCheck : status === 'pending' ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' || status === 'INVALID' ? X : Check
-  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Menunggu approval' : status}</span>
+  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Need approval' : status}</span>
 }
 
 export function Heading({ eyebrow, title, text, aside }: { eyebrow: string; title: string; text?: string; aside?: ReactNode }) {

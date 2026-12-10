@@ -6,7 +6,7 @@ import type { Claim } from './types'
 import { Badge, Heading } from './ui'
 
 const statusCards = [
-  { status: 'pending', label: 'Menunggu Approval', note: 'Belum diputuskan PIC', icon: Clock3 },
+  { status: 'pending', label: 'Need Approval', note: 'Belum diputuskan PIC', icon: Clock3 },
   { status: 'APPROVED', label: 'APPROVED', note: 'Diteruskan untuk Cetak SPK', icon: Check },
   { status: 'REVISE', label: 'REVISE', note: 'Perlu revisi', icon: RotateCcw },
   { status: 'REJECTED', label: 'REJECTED', note: 'Kembali untuk validasi ulang', icon: X },
@@ -24,12 +24,12 @@ function Table({ headings, widths, children, className = '' }: { headings: strin
 
 export function Dashboard({ claims }: { claims: Claim[] }) {
   const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => c.decision.status === card.status).length }))
-  const cards = [{ status: 'total', label: 'Total Pengajuan', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
+  const cards = [{ status: 'total', label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
   return <>
     <Heading eyebrow="Ringkasan portal" title="Dashboard" text="Pantau pengajuan dan kelola keputusan klaim kendaraan." aside={<span className="calendar"><CalendarDays size={15}/> November 2026</span>}/>
     <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <section className="card metric" key={status}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></section>)}</div>
     <div className="summary"><section className="card chart"><div className="section-head"><h2>Distribusi status klaim</h2><small>Semua pengajuan</small></div>
-      {groups.map(({ status, label, count }) => <div className="chart-row" key={status}><span>{status === 'pending' ? 'Menunggu approval' : label}</span><div className="track"><div className={status.toLowerCase()} style={{width: (count / claims.length * 100) + '%'}}/></div><b>{count}</b></div>)}
+      {groups.map(({ status, label, count }) => <div className="chart-row" key={status}><span>{status === 'pending' ? 'Need approval' : label}</span><div className="track"><div className={status.toLowerCase()} style={{width: (count / claims.length * 100) + '%'}}/></div><b>{count}</b></div>)}
       <div className="axis">{Array.from({length: claims.length + 1}, (_, i) => <span key={i}>{i}</span>)}</div>
     </section></div>
     <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="/pengajuan" onClick={navigateLink}>Lihat pengajuan <ArrowRight size={13}/></a></header>
