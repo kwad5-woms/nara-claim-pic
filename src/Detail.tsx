@@ -12,14 +12,9 @@ function Field({ label, value }: { label: string; value: string }) {
 
 export default function Detail({ claim, detail, finalize }: { claim: Claim; detail: ClaimDetail; finalize: Finalize }) {
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
-  const [preview, setPreview] = useState<{ label: string; file: string } | null>(null)
+  const [preview, setPreview] = useState<{ label: string; file: string; document?: boolean } | null>(null)
   const validation = claim.validation
-  const damages = detail.damages ?? [{
-    description: detail.damage,
-    component: 'Panel bodi terdampak',
-    condition: 'Menunggu pemeriksaan',
-    photo: detail.photo,
-  }]
+  const damages = detail.damages
 
   return <>
     <a className="back-pill" href="/pengajuan" onClick={navigateLink}><ArrowLeft size={14} />Kembali</a>
@@ -69,11 +64,11 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
             {detail.documents.map(({ label, file }) => {
               const content = <>
                 <span className={'tile ' + (file ? '' : 'missing')}><FileText size={14} /></span>
-                <span><b>{label}</b><small>{file ? 'PDF · ' + file : 'Tidak terlampir'}</small></span>
+                <span><b>{label}</b><small>{file ? 'Gambar · ' + file.split('/').pop() : 'Tidak terlampir'}</small></span>
                 {file && <Eye size={16} />}
               </>
               return file
-                ? <button key={label} className="doc-box" onClick={() => setPreview({ label, file })}>{content}</button>
+                ? <button key={label} className="doc-box" onClick={() => setPreview({ label, file, document: true })}>{content}</button>
                 : <div className="doc-box is-missing" key={label}>{content}</div>
             })}
           </div>
@@ -92,36 +87,28 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
       </div>
     </div>
 
-    <section className="card detail-card damage-section">
-      <div className="damage-head">
-        <div>
-          <div className="damage-title-row">
-            <h2>03 · Kerusakan, kondisi &amp; foto</h2>
-            <span className="badge valid">{damages.length} laporan kerusakan</span>
-          </div>
-          <p>Tinjau setiap laporan kerusakan, komponen terdampak, kondisi kendaraan, dan bukti foto pendukung.</p>
+    <section className="card detail-card damage-section" aria-labelledby="damage-title">
+      <header className="damage-head">
+        <div className="damage-title-row">
+          <h2 id="damage-title">03 &nbsp;·&nbsp; Kerusakan, kondisi &amp; foto</h2>
+          <span className="damage-count">{damages.length} laporan kerusakan</span>
         </div>
-      </div>
+        <p>Tinjau setiap area kerusakan, bagian, kondisi, dan bukti foto pendukung.</p>
+      </header>
       <div className="damage-grid">
         {damages.map((item, idx) => (
-          <article className="damage-card" key={idx}>
-            <div className="damage-thumb">
-              <img src={'/lampiran/' + item.photo} alt={'Kerusakan #' + (idx + 1) + ' ' + claim.vehicle} />
+          <article className="damage-card" key={item.component}>
+            <button type="button" className="damage-thumb" aria-label={'Lihat foto kerusakan #' + (idx + 1) + ' · ' + item.component}
+              onClick={() => setPreview({ label: 'Foto kerusakan #' + (idx + 1), file: item.photo })}>
+              <img src={'/lampiran/' + item.photo} alt={'Foto pendukung ' + claim.vehicle} />
               <span className="damage-tag">Kerusakan #{idx + 1}</span>
-              <button className="photo-pill" onClick={() => setPreview({ label: 'Foto kerusakan #' + (idx + 1), file: item.photo })}>
-                <Eye size={14} />Lihat foto
-              </button>
-            </div>
-            <div className="damage-body">
-              <div className="field">
-                <dt className="small-label">Kerusakan yang dilaporkan</dt>
-                <dd>{item.description}</dd>
-              </div>
-              <dl className="damage-meta">
-                <Field label="Komponen terdampak" value={item.component} />
-                <Field label="Kondisi kendaraan" value={item.condition} />
-              </dl>
-            </div>
+              <span className="photo-pill"><Eye size={16} />Lihat foto</span>
+            </button>
+            <dl className="damage-body">
+              <div className="damage-area"><dt>Area Kerusakan</dt><dd>{item.area}</dd></div>
+              <div><dt>Bagian</dt><dd>{item.component}</dd></div>
+              <div><dt>Kondisi</dt><dd>{item.condition}</dd></div>
+            </dl>
           </article>
         ))}
       </div>
@@ -150,10 +137,8 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
     </section>
 
     {action && inQueue(claim) && <DecisionDialog claim={claim} action={action} close={() => setAction(null)} finalize={finalize} />}
-    {preview && <Modal eyebrow={claim.id} title={preview.label} className="preview" close={() => setPreview(null)}>
-      {preview.file.endsWith('.jpg')
-        ? <img src={'/lampiran/' + preview.file} alt={preview.label + ' ' + claim.vehicle} />
-        : <><object type="application/pdf" data={'/lampiran/' + preview.file} aria-label={preview.label} /><a href={'/lampiran/' + preview.file} target="_blank" rel="noreferrer">Buka {preview.file}</a></>}
+    {preview && <Modal eyebrow={claim.id} title={preview.label} className={preview.document ? 'document-preview' : 'preview'} close={() => setPreview(null)}>
+      <img src={preview.document ? preview.file : '/lampiran/' + preview.file} alt={preview.label + ' ' + claim.vehicle} />
     </Modal>}
   </>
 }

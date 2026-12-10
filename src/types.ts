@@ -16,7 +16,7 @@ export interface RecordedDecision {
 export type Decision = { status: 'pending' } | RecordedDecision
 
 export interface DamageReport {
-  description: string
+  area: string
   component: string
   condition: string
   photo: string
@@ -30,10 +30,8 @@ export interface ClaimDetail {
   location: string
   gps: string
   chronology: string
-  damage: string
-  damages?: DamageReport[]
+  damages: DamageReport[]
   workshop: string
-  photo: string
   documents: { label: string; file: string | null }[]
 }
 

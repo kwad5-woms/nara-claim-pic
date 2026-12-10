@@ -18,11 +18,11 @@ function validated(at: string, note: string): Validation {
   return { status: 'VALID', reviewer: 'Fajar Ramadhan', at, note }
 }
 
-function documents(number: string, police: boolean) {
+function documents(police: boolean) {
   return [
-    { label: 'STNK', file: 'STNK_' + number + '.pdf' },
-    { label: 'SIM', file: 'SIM_' + number + '.pdf' },
-    { label: 'Surat kepolisian', file: police ? 'Surat_Kepolisian_' + number + '.pdf' : null },
+    { label: 'STNK', file: '/docs/stnk-sample.jpg' },
+    { label: 'SIM', file: '/docs/sim-sample.jpg' },
+    { label: 'Surat kepolisian', file: police ? '/docs/surat-kepolisian-sample.jpg' : null },
   ]
 }
 
@@ -35,8 +35,13 @@ export const initialClaims: Claim[] = [
       phone: '0812 0000 1742', email: 'rizky.aditya@example.com', yearColor: '2022 / Silver',
       at: '24 Nov 2026 · 09.10 WIB', location: 'Jl. Jend. Sudirman, Jakarta Selatan', gps: '-6.22510, 106.80786',
       chronology: 'Saat melambat di persimpangan, kendaraan di belakang menabrak sisi kiri bumper belakang.',
-      damage: 'Bumper belakang kiri penyok dan tergores.', workshop: 'Auto2000 Body & Paint Cilandak',
-      photo: 'foto-024.jpg', documents: documents('024', false),
+      damages: [
+        { area: 'Samping Kiri', component: 'Bumper', condition: 'Penyok', photo: 'avanza-samping-kiri.jpg' },
+        { area: 'Depan', component: 'Lampu', condition: 'Pecah', photo: 'avanza-samping-kiri.jpg' },
+        { area: 'Samping Kiri', component: 'Velg', condition: 'Baret', photo: 'avanza-samping-kiri.jpg' },
+      ],
+      workshop: 'Auto2000 Body & Paint Cilandak',
+      documents: documents(false),
     },
   },
   {
@@ -47,29 +52,13 @@ export const initialClaims: Claim[] = [
       phone: '0812 0000 2098', email: 'maya.lestari@example.com', yearColor: '2023 / Putih',
       at: '23 Nov 2026 · 15.35 WIB', location: 'Area parkir Margonda, Depok', gps: '-6.38177, 106.83115',
       chronology: 'Saat keluar dari area parkir, bagian depan kanan kendaraan terserempet kendaraan lain.',
-      damage: 'Spatbor depan kanan penyok dan tergores.',
       damages: [
-        {
-          description: 'Spatbor depan kanan penyok dan tergores akibat serempetan.',
-          component: 'Spatbor depan kanan',
-          condition: 'Dapat dikendarai',
-          photo: 'foto-023.jpg',
-        },
-        {
-          description: 'Bumper depan sisi kanan mengalami goresan dan klip pengait renggang.',
-          component: 'Bumper depan kanan',
-          condition: 'Dapat dikendarai',
-          photo: 'foto-023.jpg',
-        },
-        {
-          description: 'Casing spion kanan retak dan mika lampu sein spion pecah.',
-          component: 'Spion kanan',
-          condition: 'Perlu penggantian unit',
-          photo: 'foto-023.jpg',
-        },
+        { area: 'Depan Kanan', component: 'Spatbor', condition: 'Penyok dan tergores', photo: 'foto-023.jpg' },
+        { area: 'Depan Kanan', component: 'Bumper', condition: 'Tergores dan klip renggang', photo: 'foto-023.jpg' },
+        { area: 'Samping Kanan', component: 'Spion', condition: 'Casing retak dan mika sein pecah', photo: 'foto-023.jpg' },
       ],
       workshop: 'Honda Body & Paint Depok',
-      photo: 'foto-023.jpg', documents: documents('023', true),
+      documents: documents(true),
     },
   },
   {
