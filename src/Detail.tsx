@@ -33,7 +33,8 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
           <dl className="info-grid">
             <Field label="Nama pemohon" value={claim.applicant} />
             <Field label="Nomor telepon" value={detail.phone} />
-            <Field label="Email" value={detail.email} />
+            <Field label="Nomor polis" value={detail.policy} />
+            {/* <Field label="Email" value={detail.email} /> */}
           </dl>
           <dl className="info-grid info-grid-second">
             <Field label="Kendaraan" value={claim.vehicle} />
@@ -43,7 +44,7 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
           <hr />
           <dl className="info-grid">
             <Field label="Tahun / Warna" value={detail.yearColor} />
-            <Field label="Nomor polis" value={detail.policy} />
+            {/* <Field label="Nomor polis" value={detail.policy} /> */}
             <Field label="Kepemilikan" value={detail.ownership} />
             <Field label="NIK" value={detail.nik} />
             <Field label="Nomor rangka" value={detail.chassis ?? 'Tidak tersedia'} />
