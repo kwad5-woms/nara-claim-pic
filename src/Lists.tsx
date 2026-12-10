@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Check, Clock3, FileText, Inbox, ListFilter, RotateCcw, Search, ShieldCheck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { inQueue } from './fixtures'
+import { navigateLink } from './router'
 import type { Claim } from './types'
 import { Badge, Heading } from './ui'
 
@@ -12,7 +13,7 @@ const statusCards = [
 ] as const
 
 function DetailLink({ claim }: { claim: Claim }) {
-  return <a className="detail-link" href={'#/klaim/' + claim.id}>Lihat Detail <ArrowRight size={14}/></a>
+  return <a className="detail-link" href={'/klaim/' + claim.id} onClick={navigateLink}>Lihat Detail <ArrowRight size={14}/></a>
 }
 
 function Table({ headings, widths, children, className = '' }: { headings: string[]; widths: number[]; children: ReactNode; className?: string }) {
@@ -31,8 +32,8 @@ export function Dashboard({ claims }: { claims: Claim[] }) {
       {groups.map(({ status, label, count }) => <div className="chart-row" key={status}><span>{status === 'pending' ? 'Menunggu approval' : label}</span><div className="track"><div className={status.toLowerCase()} style={{width: (count / claims.length * 100) + '%'}}/></div><b>{count}</b></div>)}
       <div className="axis">{Array.from({length: claims.length + 1}, (_, i) => <span key={i}>{i}</span>)}</div>
     </section>
-    <section className="card queue-card"><span className="tile"><Inbox/></span><h2>Antrean keputusan</h2><p>Tinjau klaim yang sudah berstatus VALID dari Validator.</p><a className="btn" href="#/pengajuan"><ArrowRight/>Buka pengajuan</a></section></div>
-    <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="#/pengajuan">Lihat pengajuan <ArrowRight size={13}/></a></header>
+    <section className="card queue-card"><span className="tile"><Inbox/></span><h2>Antrean keputusan</h2><p>Tinjau klaim yang sudah berstatus VALID dari Validator.</p><a className="btn" href="/pengajuan" onClick={navigateLink}><ArrowRight/>Buka pengajuan</a></section></div>
+    <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="/pengajuan" onClick={navigateLink}>Lihat pengajuan <ArrowRight size={13}/></a></header>
       <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','Status','Aksi']} widths={[15.1,13.8,16,16.9,15.6,22.6]} className="recent">
         {claims.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={c.decision.status}/></td><td>{inQueue(c) ? <DetailLink claim={c}/> : '—'}</td></tr>)}
       </Table>

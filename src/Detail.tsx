@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Claim, ClaimDetail, Finalize } from './types'
 import { Badge, Heading, Modal } from './ui'
 import { inQueue } from './fixtures'
+import { navigateLink } from './router'
 import DecisionDialog from './DecisionDialog'
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -14,7 +15,7 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
   const [preview, setPreview] = useState<{label: string; file: string} | null>(null)
   const validation = claim.validation
   return <>
-    <a className="back" href="#/pengajuan"><ArrowLeft size={16}/>Kembali ke Pengajuan Masuk</a>
+    <a className="back" href="/pengajuan" onClick={navigateLink}><ArrowLeft size={16}/>Kembali ke Pengajuan Masuk</a>
     <Heading eyebrow="Detail Claim" title={claim.id} aside={<Badge status={claim.decision.status}/>}/>
     <div className="detail-grid"><div className="detail-col">
       <section className="card detail-card"><h2>Data pemohon &amp; kendaraan</h2><dl className="info-grid"><Field label="Pemohon" value={claim.applicant}/><Field label="No. telepon" value={detail.phone}/><Field label="Email" value={detail.email}/></dl><hr/>

@@ -6,6 +6,7 @@ import Detail from './Detail'
 import Profile from './Profile'
 import { Brand } from './ui'
 import { demoAccount, initialClaims, inQueue } from './fixtures'
+import { currentRoute, navigate, navigateLink, subscribeRoute } from './router'
 import type { Finalize } from './types'
 import './App.css'
 
@@ -18,11 +19,6 @@ const accountNav = [
   { path: 'profil', title: 'Profile', icon: UserRound },
 ]
 const navigation = [...workspaceNav, ...accountNav]
-function subscribeRoute(listener: () => void) {
-  window.addEventListener('hashchange', listener)
-  return () => window.removeEventListener('hashchange', listener)
-}
-function currentRoute() { return location.hash.slice(2) || 'dashboard' }
 
 export default function App() {
   const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem('pic-demo-session') === '1')
@@ -36,6 +32,10 @@ export default function App() {
     document.title = (signedIn ? title : 'Masuk') + ' · E-Claim'
     window.scrollTo(0, 0)
   }, [route, signedIn, title])
+  useEffect(() => {
+    if (!signedIn && location.pathname !== '/login') navigate('/login', true)
+    else if (signedIn && (location.pathname === '/' || location.pathname === '/login')) navigate('/dashboard', true)
+  }, [signedIn, route])
   useEffect(() => subscribeRoute(() => {
     if (currentRoute() !== 'riwayat') setNotice('')
   }), [])
@@ -44,26 +44,26 @@ export default function App() {
     if (!claims.some(c => c.id === id && inQueue(c))) return
     setClaims(previous => previous.map(c => c.id === id && inQueue(c) ? { ...c, decision } : c))
     setNotice(id + (decision.status === 'APPROVED' ? ' diteruskan ke Validator untuk proses Cetak SPK.' : ' dikembalikan ke Validator untuk validasi ulang beserta catatan PIC.'))
-    location.hash = '/riwayat'
+    navigate('/riwayat')
   }
 
   const logout = () => {
     sessionStorage.removeItem('pic-demo-session')
     setSignedIn(false)
     setNotice('')
-    location.hash = '/login'
+    navigate('/login')
   }
 
   if (!signedIn) return <Login login={remember => {
     if (remember) sessionStorage.setItem('pic-demo-session', '1')
-    location.hash = '/dashboard'
+    navigate('/dashboard')
     setSignedIn(true)
   }} />
   return <div className={'shell ' + (page === 'dashboard' ? 'dashboard-shell' : '')}>
     <aside className="sidebar"><Brand/><nav aria-label="Workspace"><span className="small-label">Workspace</span>
-      {workspaceNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'#/' + path} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
+      {workspaceNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'/' + path} onClick={navigateLink} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
       <span className="small-label nav-group">Account</span>
-      {accountNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'#/' + path} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
+      {accountNav.map(({ path, title: label, icon: Icon }) => <a key={path} href={'/' + path} onClick={navigateLink} className={page === path ? 'active' : ''} aria-current={page === path ? 'page' : undefined}><Icon/>{label}</a>)}
       <button onClick={logout}><LogOut/>Logout</button>
     </nav>
     <div className="account"><div className="identity"><span className="tile gray"><UserRound/></span><div><b>{demoAccount.name}</b><small>{demoAccount.role}</small></div></div>

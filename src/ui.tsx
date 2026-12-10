@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { Decision } from './types'
 
 export function Brand() {
-  return <div className="brand"><span className="brand-icon"><ShieldCheck size={28} /></span><div><strong>E-Claim</strong><small>Insurance Portal</small></div></div>
+  return <div className="brand"><span className="brand-icon"><img src="/logo-naramob.jpg" alt="NARAMOB" /></span><div><strong>NARAMOB</strong><small>Insurance Portal</small></div></div>
 }
 
 export function Badge({ status, shield = false }: { status: Decision['status'] | 'VALID' | 'INVALID'; shield?: boolean }) {
