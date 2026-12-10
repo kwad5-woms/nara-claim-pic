@@ -1,14 +1,14 @@
 import { Check, Clock3, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { Decision } from './types'
+import type { ClaimStatus, Validation } from './types'
 
 export function Brand() {
   return <div className="brand"><img src="/logo-naramob-wide.png" alt="NARAMOB" /><small>Insurance Portal</small></div>
 }
 
-export function Badge({ status, shield = false }: { status: Decision['status'] | 'VALID' | 'INVALID'; shield?: boolean }) {
-  const Icon = shield ? ShieldCheck : status === 'pending' ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' || status === 'INVALID' ? X : Check
-  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Need approval' : status}</span>
+export function Badge({ status, shield = false }: { status: ClaimStatus | Validation['status']; shield?: boolean }) {
+  const Icon = shield ? ShieldCheck : ['pending', 'PENDING', 'validation'].includes(status) ? Clock3 : status === 'REVISE' ? RotateCcw : status === 'REJECTED' ? X : Check
+  return <span className={'badge ' + status.toLowerCase()}><Icon size={12} strokeWidth={3} />{status === 'pending' ? 'Need approval' : status === 'validation' || status === 'PENDING' ? 'Dalam validasi' : status}</span>
 }
 
 export function Heading({ eyebrow, title, text, aside }: { eyebrow: string; title: string; text?: string; aside?: ReactNode }) {

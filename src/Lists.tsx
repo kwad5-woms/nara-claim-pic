@@ -1,15 +1,16 @@
 import { ArrowRight, Check, Clock3, FileText, ListFilter, RotateCcw, Search, ShieldCheck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { inQueue } from './fixtures'
+import { claimStatus, dateFormat, demoTime, inQueue } from './fixtures'
 import { navigateLink } from './router'
-import type { Claim } from './types'
+import type { Claim, ClaimStatus } from './types'
 import { Badge, Heading } from './ui'
 
 const statusCards = [
+  { status: 'validation', label: 'Dalam Validasi', note: 'Sedang diperiksa Validator', icon: ShieldCheck },
   { status: 'pending', label: 'Need Approval', note: 'Belum diputuskan PIC', icon: Clock3 },
   { status: 'APPROVED', label: 'APPROVED', note: 'Diteruskan untuk Cetak SPK', icon: Check },
   { status: 'REVISE', label: 'REVISE', note: 'Perlu revisi', icon: RotateCcw },
-  { status: 'REJECTED', label: 'REJECTED', note: 'Kembali untuk validasi ulang', icon: X },
+  { status: 'REJECTED', label: 'REJECTED', note: 'Ditolak Validator atau PIC', icon: X },
 ] as const
 
 function DetailLink({ claim }: { claim: Claim }) {
@@ -22,7 +23,6 @@ function Table({ headings, widths, children, className = '' }: { headings: strin
   </colgroup><thead><tr>{headings.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
 }
 
-const months: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, Mei: 4, Jun: 5, Jul: 6, Agu: 7, Sep: 8, Okt: 9, Nov: 10, Des: 11 }
 const leadBuckets = [
   { key: 'same', label: 'Same Day', soft: false },
   { key: '1d', label: '1 Day', soft: false },
@@ -31,16 +31,12 @@ const leadBuckets = [
   { key: 'gt3', label: '> 3 Day', soft: true },
 ] as const
 
-function parseSubmittedDate(submitted: string) {
-  const [day, mon, year] = submitted.split(' ')
-  return Date.UTC(Number(year), months[mon] ?? 0, Number(day))
-}
-
 function leadBucketKey(claim: Claim) {
-  const start = parseSubmittedDate(claim.submitted)
-  const endDate = claim.decision.status === 'pending' ? new Date('2026-11-24T12:00:00+07:00') : new Date(claim.decision.at)
-  const end = Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate())
-  const days = Math.max(0, Math.round((end - start) / 86_400_000))
+  const start = new Date(claim.submittedAt).getTime()
+  const validationEnd = claim.workflow.timeline.find(entry => entry.stage === 'Claim Validation' && ['Revise', 'Rejected'].includes(entry.status))?.at
+  const endDate = new Date(claim.decision.status !== 'pending' ? claim.decision.at : validationEnd ?? demoTime)
+  const end = endDate.getTime()
+  const days = Math.max(0, Math.floor((end - start) / 86_400_000))
   if (days === 0) return 'same'
   if (days === 1) return '1d'
   if (days === 2) return '2d'
@@ -49,10 +45,10 @@ function leadBucketKey(claim: Claim) {
 }
 
 export function Dashboard({ claims }: { claims: Claim[] }) {
-  const [selectedStatus, setSelectedStatus] = useState<Claim['decision']['status'] | 'total'>('total')
-  const filteredClaims = claims.filter(claim => selectedStatus === 'total' || claim.decision.status === selectedStatus)
+  const [selectedStatus, setSelectedStatus] = useState<ClaimStatus | 'total'>('total')
+  const filteredClaims = claims.filter(claim => selectedStatus === 'total' || claimStatus(claim) === selectedStatus)
   const selectedLabel = statusCards.find(card => card.status === selectedStatus)?.label ?? 'Semua status'
-  const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => c.decision.status === card.status).length }))
+  const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => claimStatus(c) === card.status).length }))
   const cards = [{ status: 'total' as const, label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
   const leadCounts = leadBuckets.map(bucket => ({ ...bucket, count: filteredClaims.filter(c => leadBucketKey(c) === bucket.key).length }))
   const yMax = Math.max(4, Math.ceil(Math.max(...leadCounts.map(b => b.count)) / 2) * 2)
@@ -86,7 +82,7 @@ export function Dashboard({ claims }: { claims: Claim[] }) {
     </section></div>
     <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="/pengajuan" onClick={navigateLink}>Lihat pengajuan <ArrowRight size={13}/></a></header>
       <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','Status','Aksi']} widths={[15.1,13.8,16,16.9,15.6,22.6]} className="recent">
-        {filteredClaims.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={c.decision.status}/></td><td>{inQueue(c) ? <DetailLink claim={c}/> : '—'}</td></tr>)}
+        {filteredClaims.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={claimStatus(c)}/></td><td><DetailLink claim={c}/></td></tr>)}
         {!filteredClaims.length && <tr><td colSpan={6} className="empty">Tidak ada klaim dengan status {selectedLabel}.</td></tr>}
       </Table>
     </section>
@@ -122,7 +118,6 @@ export function InboxPage({ claims }: { claims: Claim[] }) {
   </>
 }
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
 export function HistoryPage({ claims, notice }: { claims: Claim[]; notice: string }) {
   const [status, setStatus] = useState('Semua status')
   const rows = claims.flatMap(c => c.decision.status === 'pending' || (status !== 'Semua status' && c.decision.status !== status) ? [] : [{ claim: c, decision: c.decision }])
@@ -133,9 +128,9 @@ export function HistoryPage({ claims, notice }: { claims: Claim[]; notice: strin
     <section className="card table-card"><header className="table-head"><h2>Keputusan klaim</h2><div className="controls"><small>{status}</small>
       <Filter label="Filter status" name="Keputusan" value={status} options={['Semua status','APPROVED','REVISE','REJECTED']} change={setStatus}/></div></header>
       <Table headings={['No. klaim','Tgl. keputusan','Pemohon','Kendaraan','Keputusan','Remarks / Catatan PIC']} widths={[13.3,12.8,14.7,14.6,11.1,33.5]} className="history-table">
-        {rows.map(({ claim: c, decision: d }) => <tr key={c.id}><td className="id">{c.id}</td><td>{dateFormat.format(new Date(d.at))}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={d.status}/></td><td>{d.remarks}</td></tr>)}
+        {rows.map(({ claim: c, decision: d }) => <tr key={c.id}><td className="id"><a href={'/klaim/' + c.id} onClick={navigateLink}>{c.id}</a></td><td>{dateFormat.format(new Date(d.at))}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={d.status}/></td><td>{d.remarks}</td></tr>)}
         {!rows.length && <tr><td className="empty" colSpan={6}>Belum ada keputusan dengan status ini.</td></tr>}
-      </Table><footer>Waktu keputusan mengikuti simulasi 24 November 2026.</footer>
+      </Table><footer>Keputusan PIC mengikuti timeline klaim dan waktu simulasi 10 Desember 2026.</footer>
     </section>
   </>
 }

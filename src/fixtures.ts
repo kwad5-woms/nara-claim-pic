@@ -1,4 +1,5 @@
-import type { Claim, RecordedDecision, Validation } from './types'
+import { mobileData } from './mobile-data'
+import type { Claim, ClaimStatus, RecordedDecision } from './types'
 
 export const demoAccount = {
   name: 'Nadia Pratama',
@@ -14,75 +15,80 @@ export const reasons = [
   'Verifikasi kembali data kejadian.',
 ] as const
 
-export function recordDecision(status: RecordedDecision['status'], remarks: string, at = '2026-11-24T13:00:00+07:00'): RecordedDecision {
+export const demoTime = mobileData.generatedAt
+export const dateFormat = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+export const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+export function recordDecision(status: RecordedDecision['status'], remarks: string, at = demoTime): RecordedDecision {
   const followUp = status === 'APPROVED' ? 'Cetak SPK' : status === 'REVISE' ? 'Perlu revisi' : 'Validasi ulang'
   return { status, remarks, at, by: demoAccount.name, followUp }
 }
 
-function validated(at: string, note: string): Validation {
-  return { status: 'VALID', reviewer: 'Fajar Ramadhan', at, note }
-}
-
-function documents(police: boolean) {
-  return [
-    { label: 'STNK', file: '/docs/stnk-sample.jpg' },
-    { label: 'SIM', file: '/docs/sim-sample.jpg' },
-    { label: 'Surat kepolisian', file: police ? '/docs/surat-kepolisian-sample.jpg' : null },
-  ]
-}
-
-export const initialClaims: Claim[] = [
-  {
-    id: 'CLM-2026-024', submitted: '24 Nov 2026', applicant: 'Rizky Aditya', vehicle: 'Toyota Avanza', plate: 'B 1742 KJA',
-    validation: validated('24 Nov 2026 · 11.20 WIB', 'Data pemohon, STNK, SIM, dan foto sesuai. Surat kepolisian tidak dilampirkan.'),
-    decision: { status: 'pending' },
-    detail: {
-      phone: '0812 0000 1742', email: 'rizky.aditya@example.com', yearColor: '2022 / Silver',
-      at: '24 Nov 2026 · 09.10 WIB', location: 'Jl. Jend. Sudirman, Jakarta Selatan', gps: '-6.22510, 106.80786',
-      chronology: 'Saat melambat di persimpangan, kendaraan di belakang menabrak sisi kiri bumper belakang.',
-      damages: [
-        { area: 'Samping Kiri', component: 'Bumper', condition: 'Penyok', photo: 'avanza-samping-kiri.jpg' },
-        { area: 'Depan', component: 'Lampu', condition: 'Pecah', photo: 'avanza-samping-kiri.jpg' },
-        { area: 'Samping Kiri', component: 'Velg', condition: 'Baret', photo: 'avanza-samping-kiri.jpg' },
-      ],
-      workshop: 'Auto2000 Body & Paint Cilandak',
-      documents: documents(false),
+export const initialClaims: Claim[] = mobileData.claims.map(source => {
+  const customer = mobileData.customer
+  const vehicle = source.kendaraan
+  const incident = source.laporanKejadian
+  const validation = source.timeline.find(entry => entry.tahap === 'Claim Validation')!
+  const approval = source.timeline.find(entry => entry.tahap === 'Claim Approval')!
+  const validationStatus = validation.status === 'Completed' ? 'VALID' : validation.status === 'Revise' ? 'REVISE' : validation.status === 'Rejected' ? 'REJECTED' : 'PENDING'
+  return {
+    id: source.nomorKlaim,
+    submitted: dateFormat.format(new Date(source.tanggalPengajuan)),
+    submittedAt: source.tanggalPengajuan,
+    applicant: customer.namaLengkap,
+    vehicle: vehicle.merekModel,
+    plate: vehicle.nomorPolisi,
+    validation: {
+      status: validationStatus,
+      reviewer: 'Validator',
+      at: validation.waktu ? dateTimeFormat.format(new Date(validation.waktu)) + ' WIB' : 'Belum diperiksa',
+      note: source.catatanValidator ?? (validationStatus === 'VALID' ? 'Validasi selesai sesuai timeline klaim.' : 'Menunggu hasil pemeriksaan Validator.'),
     },
-  },
-  {
-    id: 'CLM-2026-023', submitted: '23 Nov 2026', applicant: 'Maya Lestari', vehicle: 'Honda Brio', plate: 'B 2098 UGT',
-    validation: validated('24 Nov 2026 · 08.50 WIB', 'Identitas dan dokumen sesuai. Surat kepolisian terlampir; foto tersedia untuk pemeriksaan PIC.'),
-    decision: { status: 'pending' },
-    detail: {
-      phone: '0812 0000 2098', email: 'maya.lestari@example.com', yearColor: '2023 / Putih',
-      at: '23 Nov 2026 · 15.35 WIB', location: 'Area parkir Margonda, Depok', gps: '-6.38177, 106.83115',
-      chronology: 'Saat keluar dari area parkir, bagian depan kanan kendaraan terserempet kendaraan lain.',
-      damages: [
-        { area: 'Depan Kanan', component: 'Spatbor', condition: 'Penyok dan tergores', photo: 'foto-023.jpg' },
-        { area: 'Depan Kanan', component: 'Bumper', condition: 'Tergores dan klip renggang', photo: 'foto-023.jpg' },
-        { area: 'Samping Kanan', component: 'Spion', condition: 'Casing retak dan mika sein pecah', photo: 'foto-023.jpg' },
-      ],
-      workshop: 'Honda Body & Paint Depok',
-      documents: documents(true),
+    decision: approval.status === 'Completed' && approval.waktu
+      ? { status: 'APPROVED', by: 'PIC Insurance', at: approval.waktu, remarks: 'Approval selesai sesuai timeline klaim.', followUp: 'Cetak SPK' }
+      : { status: 'pending' },
+    workflow: {
+      status: source.status,
+      stage: source.tahapSaatIni,
+      timeline: source.timeline.map(entry => ({ stage: entry.tahap, status: entry.status, at: entry.waktu })),
     },
-  },
-  {
-    id: 'CLM-2026-022', submitted: '22 Nov 2026', applicant: 'Dewi Anggraini', vehicle: 'Daihatsu Xenia', plate: 'B 2481 KDL',
-    validation: validated('23 Nov 2026 · 09.10 WIB', 'Dokumen lengkap.'),
-    decision: recordDecision('APPROVED', 'Dokumen dan bukti sesuai.', '2026-11-23T12:00:00+07:00'),
-  },
-  {
-    id: 'CLM-2026-021', submitted: '21 Nov 2026', applicant: 'Arman Hakim', vehicle: 'Suzuki Ertiga', plate: 'B 1356 UAN',
-    validation: validated('22 Nov 2026 · 09.10 WIB', 'Identitas dan dokumen sesuai.'),
-    decision: recordDecision('REJECTED', 'Foto kerusakan tidak lengkap.', '2026-11-22T12:00:00+07:00'),
-  },
-  {
-    id: 'CLM-2026-020', submitted: '20 Nov 2026', applicant: 'Bima Prasetyo', vehicle: 'Mitsubishi Xpander', plate: 'B 1590 UBL',
-    validation: validated('21 Nov 2026 · 09.10 WIB', 'Dokumen lengkap.'),
-    decision: recordDecision('APPROVED', 'Bukti kerusakan terverifikasi.', '2026-11-21T12:00:00+07:00'),
-  },
-]
+    detail: {
+      phone: customer.nomorTelepon, email: customer.email, nik: customer.nik,
+      address: [customer.alamatLengkap, customer.kecamatan, customer.kotaKabupaten, customer.provinsi, customer.kodePos].join(', '),
+      yearColor: vehicle.tahun + ' / ' + vehicle.warna,
+      policy: vehicle.nomorPolis, ownership: vehicle.statusKepemilikan,
+      chassis: vehicle.nomorRangka, engine: vehicle.nomorMesin,
+      at: dateTimeFormat.format(new Date(incident.waktuKejadian)) + ' WIB',
+      incidentType: incident.jenisKejadian, thirdParty: incident.pihakKetiga,
+      location: incident.lokasi,
+      gps: incident.latitude !== null && incident.longitude !== null ? incident.latitude + ', ' + incident.longitude : 'Tidak tersedia',
+      chronology: incident.kronologi,
+      damages: source.kerusakan.map(item => ({ area: item.area, component: item.komponen, condition: item.kondisi, photo: null })),
+      workshop: source.bengkel.nama, workshopAddress: source.bengkel.alamat, workshopRegion: source.wilayahBengkel,
+      documents: mobileData.masterData.jenisDokumen.map(doc => ({ label: doc.nama, file: null })),
+    },
+  }
+})
 
 export function inQueue(claim: Claim) {
-  return claim.validation.status === 'VALID' && claim.decision.status === 'pending'
+  return claim.validation.status === 'VALID' && claim.decision.status === 'pending' && claim.workflow.stage === 'Claim Approval'
+}
+
+export function claimStatus(claim: Claim): ClaimStatus {
+  if (claim.decision.status !== 'pending') return claim.decision.status
+  if (claim.validation.status === 'REVISE' || claim.validation.status === 'REJECTED') return claim.validation.status
+  return inQueue(claim) ? 'pending' : 'validation'
+}
+
+export function applyDecision(claim: Claim, decision: RecordedDecision): Claim {
+  const approved = decision.status === 'APPROVED'
+  const timeline = claim.workflow.timeline.map(entry => {
+    if (entry.stage === 'Claim Approval') return { ...entry, status: approved ? 'Completed' : 'Rejected', at: decision.at }
+    if (entry.stage === 'Claim Validation' && !approved) return { ...entry, status: 'In Progress', at: decision.at }
+    if (entry.stage === 'Surat Perintah Kerja (SPK)' && approved) return { ...entry, status: 'In Progress', at: decision.at }
+    return entry
+  })
+  return {
+    ...claim, decision,
+    workflow: { status: approved ? 'In Progress' : 'Revise', stage: approved ? 'Surat Perintah Kerja (SPK)' : 'Claim Validation', timeline },
+  }
 }

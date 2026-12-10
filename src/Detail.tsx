@@ -2,7 +2,7 @@ import { ArrowLeft, Check, Eye, FileText, MapPin, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Claim, ClaimDetail, Finalize } from './types'
 import { Badge, Modal } from './ui'
-import { inQueue } from './fixtures'
+import { claimStatus, dateTimeFormat, inQueue } from './fixtures'
 import { navigateLink } from './router'
 import DecisionDialog from './DecisionDialog'
 
@@ -21,9 +21,9 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
     <header className="detail-heading">
       <div className="detail-title-row">
         <h1>{claim.id}</h1>
-        <Badge status={claim.decision.status} />
+        <Badge status={claimStatus(claim)} />
       </div>
-      <p>Detail pengajuan dan bukti pendukung</p>
+      <p>{claim.workflow.status} · {claim.workflow.stage}</p>
     </header>
 
     <div className="detail-top-grid">
@@ -40,6 +40,16 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
             <Field label="Nomor polisi" value={claim.plate} />
             <Field label="Tanggal pengajuan" value={claim.submitted} />
           </dl>
+          <hr />
+          <dl className="info-grid">
+            <Field label="Tahun / Warna" value={detail.yearColor} />
+            <Field label="Nomor polis" value={detail.policy} />
+            <Field label="Kepemilikan" value={detail.ownership} />
+            <Field label="NIK" value={detail.nik} />
+            <Field label="Nomor rangka" value={detail.chassis ?? 'Tidak tersedia'} />
+            <Field label="Nomor mesin" value={detail.engine ?? 'Tidak tersedia'} />
+          </dl>
+          <dl className="story-fields address-field"><Field label="Alamat pemohon" value={detail.address} /></dl>
         </section>
 
         <section className="card detail-card">
@@ -51,6 +61,8 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
           </dl>
           <hr />
           <dl className="story-fields">
+            <Field label="Jenis kejadian" value={detail.incidentType} />
+            <Field label="Melibatkan pihak ketiga" value={detail.thirdParty ? 'Ya' : 'Tidak'} />
             <Field label="Kronologi" value={detail.chronology} />
           </dl>
         </section>
@@ -80,7 +92,7 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
             <span className="tile"><MapPin size={15} /></span>
             <div>
               <b>{detail.workshop}</b>
-              <small>Bengkel rekanan asuransi</small>
+              <small>{detail.workshopAddress}</small><small>{detail.workshopRegion}</small>
             </div>
           </div>
         </section>
@@ -97,13 +109,13 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
       </header>
       <div className="damage-grid">
         {damages.map((item, idx) => (
-          <article className="damage-card" key={item.component}>
-            <button type="button" className="damage-thumb" aria-label={'Lihat foto kerusakan #' + (idx + 1) + ' · ' + item.component}
-              onClick={() => setPreview({ label: 'Foto kerusakan #' + (idx + 1), file: item.photo })}>
+          <article className="damage-card" key={item.area + item.component + idx}>
+            {item.photo ? <button type="button" className="damage-thumb" aria-label={'Lihat foto kerusakan #' + (idx + 1) + ' · ' + item.component}
+              onClick={() => { if (item.photo) setPreview({ label: 'Foto kerusakan #' + (idx + 1), file: item.photo }) }}>
               <img src={'/lampiran/' + item.photo} alt={'Foto pendukung ' + claim.vehicle} />
               <span className="damage-tag">Kerusakan #{idx + 1}</span>
               <span className="photo-pill"><Eye size={16} />Lihat foto</span>
-            </button>
+            </button> : <div className="damage-no-photo"><FileText size={24} /><b>Kerusakan #{idx + 1}</b><span>Foto tidak terlampir</span></div>}
             <dl className="damage-body">
               <div className="damage-area"><dt>Area Kerusakan</dt><dd>{item.area}</dd></div>
               <div><dt>Bagian</dt><dd>{item.component}</dd></div>
@@ -123,17 +135,25 @@ export default function Detail({ claim, detail, finalize }: { claim: Claim; deta
       <small className="validation-meta">{validation.reviewer} &nbsp;·&nbsp; {validation.at}</small>
     </section>
 
+    <section className="card detail-card claim-timeline">
+      <h2>05 · Timeline klaim</h2>
+      <ol>{claim.workflow.timeline.map(entry => <li key={entry.stage}>
+        <div><b>{entry.stage}</b><span className="timeline-status">{entry.status}</span></div>
+        <small>{entry.at ? dateTimeFormat.format(new Date(entry.at)) + ' WIB' : 'Belum dijalankan'}</small>
+      </li>)}</ol>
+    </section>
+
     <section className="card decision-bar">
       <div>
         <b>Keputusan PIC Insurance</b>
-        <p>{claim.decision.status === 'pending' ? 'Pilih keputusan setelah meninjau bukti klaim.' : claim.decision.remarks}</p>
+        <p>{claim.decision.status === 'pending' ? (inQueue(claim) ? 'Pilih keputusan setelah meninjau bukti klaim.' : 'Klaim berada pada tahap ' + claim.workflow.stage + '.') : claim.decision.remarks}</p>
       </div>
       {inQueue(claim)
         ? <div className="controls">
             <button className="btn reject-btn" onClick={() => setAction('reject')}><X />Reject</button>
             <button className="btn primary" onClick={() => setAction('approve')}><Check />Approve</button>
           </div>
-        : <Badge status={claim.decision.status} />}
+        : <Badge status={claimStatus(claim)} />}
     </section>
 
     {action && inQueue(claim) && <DecisionDialog claim={claim} action={action} close={() => setAction(null)} finalize={finalize} />}

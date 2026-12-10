@@ -5,7 +5,7 @@ import { Dashboard, HistoryPage, InboxPage } from './Lists'
 import Detail from './Detail'
 import Profile from './Profile'
 import { Brand } from './ui'
-import { demoAccount, initialClaims, inQueue } from './fixtures'
+import { applyDecision, demoAccount, initialClaims, inQueue } from './fixtures'
 import { currentRoute, navigate, navigateLink, subscribeRoute } from './router'
 import type { Finalize } from './types'
 import './App.css'
@@ -42,7 +42,7 @@ export default function App() {
 
   const finalize: Finalize = (id, decision) => {
     if (!claims.some(c => c.id === id && inQueue(c))) return
-    setClaims(previous => previous.map(c => c.id === id && inQueue(c) ? { ...c, decision } : c))
+    setClaims(previous => previous.map(c => c.id === id && inQueue(c) ? applyDecision(c, decision) : c))
     setNotice(id + (decision.status === 'APPROVED' ? ' diteruskan ke Validator untuk proses Cetak SPK.' : ' dikembalikan ke Validator untuk validasi ulang beserta catatan PIC.'))
     navigate('/riwayat')
   }
