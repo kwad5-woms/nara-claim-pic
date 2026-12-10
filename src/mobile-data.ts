@@ -397,8 +397,8 @@ export const mobileData = {
     {
       "nomorKlaim": "CLM-2026-1004",
       "customerId": "CUST-0001",
-      "status": "Close",
-      "tahapSaatIni": "Close Claim",
+      "status": "In Progress",
+      "tahapSaatIni": "Claim Approval",
       "tanggalPengajuan": "2026-10-04T09:00:00+07:00",
       "catatanValidator": null,
       "kendaraan": {
@@ -448,28 +448,28 @@ export const mobileData = {
         },
         {
           "tahap": "Claim Approval",
-          "status": "Completed",
+          "status": "In Progress",
           "waktu": "2026-10-05T10:00:00+07:00"
         },
         {
           "tahap": "Surat Perintah Kerja (SPK)",
-          "status": "Completed",
-          "waktu": "2026-10-05T15:00:00+07:00"
+          "status": "Pending",
+          "waktu": null
         },
         {
           "tahap": "Workshop Progress",
-          "status": "Completed",
-          "waktu": "2026-10-07T08:00:00+07:00"
+          "status": "Pending",
+          "waktu": null
         },
         {
           "tahap": "Workshop Finish",
-          "status": "Completed",
-          "waktu": "2026-10-12T16:00:00+07:00"
+          "status": "Pending",
+          "waktu": null
         },
         {
           "tahap": "Close Claim",
-          "status": "Completed",
-          "waktu": "2026-10-13T10:00:00+07:00"
+          "status": "Pending",
+          "waktu": null
         }
       ]
     },
