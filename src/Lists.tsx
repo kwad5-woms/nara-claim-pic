@@ -104,16 +104,16 @@ export function InboxPage({ claims }: { claims: Claim[] }) {
   const rows = pending.filter(c => (vehicle === 'Semua kendaraan' || c.vehicle === vehicle) && (c.id + ' ' + c.applicant).toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     <Heading eyebrow="Antrean klaim" title="Claim Inbox" text="Tinjau pengajuan yang menunggu keputusan PIC Insurance."/>
-    <section className="card inbox-note"><span className="tile"><ShieldCheck/></span><div><b>Hanya klaim berstatus VALID</b><p>Klaim yang sudah diputuskan otomatis berpindah ke Claim History.</p></div></section>
+    <section className="card inbox-note"><span className="tile"><ShieldCheck/></span><div><b>Hanya klaim berstatus Need Approval</b><p>Klaim yang sudah diputuskan otomatis berpindah ke Claim History.</p></div></section>
     <section className="card table-card"><header className="table-head"><h2>Daftar pengajuan</h2><div className="controls">
       <label className="search"><Search size={16}/><input aria-label="Cari nomor klaim atau pemohon" placeholder="Cari nomor klaim atau pemohon" value={query} onChange={e => setQuery(e.target.value)}/></label>
       <Filter key={resetKey} label="Filter" name="Kendaraan" value={vehicle} options={['Semua kendaraan', ...new Set(pending.map(c => c.vehicle))]} change={setVehicle}/>
       <button className="btn" onClick={() => {setQuery(''); setVehicle('Semua kendaraan'); setResetKey(resetKey + 1)}}>Reset</button>
     </div></header>
     <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','No. polisi','Status','Aksi']} widths={[15,13,16,16,13,12,15]} className="inbox-table">
-      {rows.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td>{c.plate}</td><td><Badge status={c.validation.status}/></td><td><DetailLink claim={c}/></td></tr>)}
+      {rows.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td>{c.plate}</td><td><Badge status={claimStatus(c)}/></td><td><DetailLink claim={c}/></td></tr>)}
       {!rows.length && <tr><td colSpan={7} className="empty">{pending.length ? 'Tidak ada pengajuan yang cocok.' : 'Tidak ada pengajuan yang menunggu keputusan.'}</td></tr>}
-    </Table><footer>Menampilkan klaim VALID yang belum diputuskan.</footer></section>
+    </Table><footer>Menampilkan klaim Need Approval yang menunggu keputusan PIC.</footer></section>
   </>
 }
 

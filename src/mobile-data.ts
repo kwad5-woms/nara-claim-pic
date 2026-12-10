@@ -151,85 +151,85 @@ export const mobileData = {
     ]
   },
   "claims": [
-    {
-      "nomorKlaim": "CLM-2026-1201",
-      "customerId": "CUST-0001",
-      "status": "In Progress",
-      "tahapSaatIni": "Claim Validation",
-      "tanggalPengajuan": "2026-12-08T15:00:00+07:00",
-      "catatanValidator": null,
-      "kendaraan": {
-        "id": "v1",
-        "merekModel": "Toyota Avanza",
-        "nomorPolisi": "B 1234 KZ",
-        "tahun": 2022,
-        "warna": "Hitam",
-        "nomorRangka": null,
-        "nomorMesin": null,
-        "statusKepemilikan": "Pribadi",
-        "nomorPolis": "1234567890"
-      },
-      "laporanKejadian": {
-        "waktuKejadian": "2026-12-08T14:30:00+07:00",
-        "lokasi": "Jl. Sudirman No. 123, Jakarta",
-        "latitude": -6.2088,
-        "longitude": 106.8456,
-        "jenisKejadian": "Ditabrak",
-        "pihakKetiga": true,
-        "kronologi": "Kendaraan ditabrak dari depan saat berhenti di lampu merah."
-      },
-      "kerusakan": [
-        {
-          "area": "Depan",
-          "komponen": "Bumper",
-          "kondisi": "Penyok",
-          "foto": []
-        }
-      ],
-      "wilayahBengkel": "Tangerang Selatan",
-      "bengkel": {
-        "nama": "Bengkel AutoCare BSD",
-        "alamat": "Jl. Pahlawan Seribu, BSD City, Tangerang Selatan"
-      },
-      "dokumen": [],
-      "timeline": [
-        {
-          "tahap": "Claim Report",
-          "status": "Completed",
-          "waktu": "2026-12-08T15:00:00+07:00"
-        },
-        {
-          "tahap": "Claim Validation",
-          "status": "In Progress",
-          "waktu": "2026-12-08T16:20:00+07:00"
-        },
-        {
-          "tahap": "Claim Approval",
-          "status": "Pending",
-          "waktu": null
-        },
-        {
-          "tahap": "Surat Perintah Kerja (SPK)",
-          "status": "Pending",
-          "waktu": null
-        },
-        {
-          "tahap": "Workshop Progress",
-          "status": "Pending",
-          "waktu": null
-        },
-        {
-          "tahap": "Workshop Finish",
-          "status": "Pending",
-          "waktu": null
-        },
-        {
-          "tahap": "Close Claim",
-          "status": "Pending",
-          "waktu": null
-        }
-      ]
-    },
+    // {
+    //   "nomorKlaim": "CLM-2026-1201",
+    //   "customerId": "CUST-0001",
+    //   "status": "In Progress",
+    //   "tahapSaatIni": "Claim Validation",
+    //   "tanggalPengajuan": "2026-12-08T15:00:00+07:00",
+    //   "catatanValidator": null,
+    //   "kendaraan": {
+    //     "id": "v1",
+    //     "merekModel": "Toyota Avanza",
+    //     "nomorPolisi": "B 1234 KZ",
+    //     "tahun": 2022,
+    //     "warna": "Hitam",
+    //     "nomorRangka": null,
+    //     "nomorMesin": null,
+    //     "statusKepemilikan": "Pribadi",
+    //     "nomorPolis": "1234567890"
+    //   },
+    //   "laporanKejadian": {
+    //     "waktuKejadian": "2026-12-08T14:30:00+07:00",
+    //     "lokasi": "Jl. Sudirman No. 123, Jakarta",
+    //     "latitude": -6.2088,
+    //     "longitude": 106.8456,
+    //     "jenisKejadian": "Ditabrak",
+    //     "pihakKetiga": true,
+    //     "kronologi": "Kendaraan ditabrak dari depan saat berhenti di lampu merah."
+    //   },
+    //   "kerusakan": [
+    //     {
+    //       "area": "Depan",
+    //       "komponen": "Bumper",
+    //       "kondisi": "Penyok",
+    //       "foto": []
+    //     }
+    //   ],
+    //   "wilayahBengkel": "Tangerang Selatan",
+    //   "bengkel": {
+    //     "nama": "Bengkel AutoCare BSD",
+    //     "alamat": "Jl. Pahlawan Seribu, BSD City, Tangerang Selatan"
+    //   },
+    //   "dokumen": [],
+    //   "timeline": [
+    //     {
+    //       "tahap": "Claim Report",
+    //       "status": "Completed",
+    //       "waktu": "2026-12-08T15:00:00+07:00"
+    //     },
+    //     {
+    //       "tahap": "Claim Validation",
+    //       "status": "In Progress",
+    //       "waktu": "2026-12-08T16:20:00+07:00"
+    //     },
+    //     {
+    //       "tahap": "Claim Approval",
+    //       "status": "Pending",
+    //       "waktu": null
+    //     },
+    //     {
+    //       "tahap": "Surat Perintah Kerja (SPK)",
+    //       "status": "Pending",
+    //       "waktu": null
+    //     },
+    //     {
+    //       "tahap": "Workshop Progress",
+    //       "status": "Pending",
+    //       "waktu": null
+    //     },
+    //     {
+    //       "tahap": "Workshop Finish",
+    //       "status": "Pending",
+    //       "waktu": null
+    //     },
+    //     {
+    //       "tahap": "Close Claim",
+    //       "status": "Pending",
+    //       "waktu": null
+    //     }
+    //   ]
+    // },
     {
       "nomorKlaim": "CLM-2026-1202",
       "customerId": "CUST-0001",
