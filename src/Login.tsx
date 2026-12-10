@@ -1,6 +1,5 @@
 import { ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
-import { Brand } from './ui'
 import { demoAccount } from './fixtures'
 
 export default function Login({ login }: { login: (remember: boolean) => void }) {
@@ -11,13 +10,12 @@ export default function Login({ login }: { login: (remember: boolean) => void })
   const [error, setError] = useState('')
   return <main className="login">
     <section className="login-left"><div className="login-content">
-      <Brand />
+      <div className="login-brand"><img src="/logo-naramob-wide.png" alt="NARAMOB" /></div>
       <form onSubmit={event => {
         event.preventDefault()
         if (username.trim() === demoAccount.username && password === demoAccount.password) login(remember)
         else setError('Username atau password salah.')
       }}>
-        <span className="eyebrow">Akses PIC Insurance</span>
         <h1>Masuk ke E-Claim</h1><p>Masuk untuk meninjau dan memutuskan klaim kendaraan.</p>
         <label htmlFor="username">Username</label>
         <input id="username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} />
