@@ -23,8 +23,8 @@ jobs:
       #   run: |
       #     printf "%s" "${{ secrets.ENV_FILE " > .env
 
-      - name: Show .env
-        run: cat .env
+      # - name: Show .env
+      #   run: cat .env
 
       - name: Install Dependencies
         run: npm ci
