@@ -1,4 +1,5 @@
 import { mobileData } from './mobile-data'
+import { validatorData } from './validator-data'
 import type { Claim, ClaimStatus, RecordedDecision } from './types'
 
 export const demoAccount = {
@@ -15,7 +16,7 @@ export const reasons = [
   'Verifikasi kembali data kejadian.',
 ] as const
 
-export const demoTime = mobileData.generatedAt
+export const demoTime = validatorData.generatedAt
 export const dateFormat = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
 export const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 export function recordDecision(status: RecordedDecision['status'], remarks: string, at = demoTime): RecordedDecision {
@@ -23,8 +24,8 @@ export function recordDecision(status: RecordedDecision['status'], remarks: stri
   return { status, remarks, at, by: demoAccount.name, followUp }
 }
 
-export const initialClaims: Claim[] = mobileData.claims.map(source => {
-  const customer = mobileData.customer
+export const initialClaims: Claim[] = [...mobileData.claims, ...validatorData.claims].map(source => {
+  const customer = source.customerId === validatorData.customer.id ? validatorData.customer : mobileData.customer
   const vehicle = source.kendaraan
   const incident = source.laporanKejadian
   const validation = source.timeline.find(entry => entry.tahap === 'Claim Validation')!
