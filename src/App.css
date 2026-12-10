@@ -71,18 +71,24 @@
 .metric strong { display: block; font-size: 28px; line-height: 1.2; margin: 4px 0 2px; }
 .metric small { color: var(--muted); font-size: 11px; }
 .summary { margin: 16px 0; }
-.chart { padding: 16px 19px; min-height: 210px; }
-.section-head small { background: var(--surface); border-radius: 6px; padding: 6px 9px; font-size: 10px; }
-.chart-row { display: grid; grid-template-columns: 130px 1fr 18px; align-items: center; gap: 11px; height: 38px; font-weight: 550; font-size: 12px; }
-.chart-row:first-of-type { margin-top: 3px; }
-.chart .section-head { margin-bottom: 7px; }
-.track { background: var(--surface); border-radius: 20px; height: 10px; overflow: hidden; }
-.track > div { height: 100%; border-radius: inherit; }
-.track .pending { background: var(--blue); }
-.track .approved { background: var(--green); }
-.track .revise { background: #c2410c; }
-.track .rejected { background: var(--wine); }
-.axis { display: flex; justify-content: space-between; margin: 4px 27px 0 140px; font-size: 10px; color: var(--muted); }
+.lead-chart { padding: 18px 22px 20px; }
+.lead-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.lead-title { display: flex; align-items: center; gap: 8px; }
+.lead-pill { background: var(--light-blue); color: var(--ink-blue); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.lead-head p { font-size: 12px; margin-top: 4px; }
+.lead-legend { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.lead-legend i { width: 8px; height: 8px; border-radius: 3px; background: var(--blue); display: inline-block; }
+.lead-plot { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: stretch; }
+.lead-yaxis { display: flex; flex-direction: column; justify-content: space-between; height: 150px; font-size: 11px; color: var(--muted); text-align: right; padding-right: 4px; }
+.lead-bars { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.lead-grid { position: absolute; inset: 0 0 26px 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.lead-grid span { border-top: 1px solid #eef0f3; }
+.lead-col { position: relative; display: flex; flex-direction: column; align-items: center; }
+.lead-bar-area { width: 100%; height: 150px; display: flex; align-items: flex-end; justify-content: center; }
+.lead-bar { position: relative; width: 72px; max-width: 80%; min-height: 2px; background: var(--blue); border-radius: 6px 6px 0 0; transition: height .2s ease; }
+.lead-bar.soft { background: #a3c4ff; }
+.lead-bar span { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #14161b; }
+.lead-label { margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
 .table-head { min-height: 72px; padding: 14px 18px 14px 20px; }
 .table-head.compact { min-height: 50px; }
 .table-head a, .detail-link, .back { font-size: 12px; font-weight: 620; }
@@ -216,8 +222,9 @@ button.doc-box:hover > svg { color: var(--ink-blue); }
 .login { display: grid; place-items: center; min-height: 100vh; padding: 32px 20px; background: var(--surface); }
 .login-left { width: 100%; max-width: 472px; padding: 36px 32px; background: white; border: 1px solid var(--line); border-radius: 14px; }
 .login-content { max-width: 420px; margin: auto; }
-.login-brand { display: flex; justify-content: flex-start; margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.login-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .login-brand img { display: block; height: 34px; width: auto; object-fit: contain; }
+.login-brand small { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
 .login form { margin-top: 0; }
 .login h1 { font-size: 36px; letter-spacing: -1.6px; margin: 0 0 10px; }
 .login form > p { font-size: 14px; margin: 0 0 28px; }

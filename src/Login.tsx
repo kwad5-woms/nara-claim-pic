@@ -10,13 +10,16 @@ export default function Login({ login }: { login: (remember: boolean) => void })
   const [error, setError] = useState('')
   return <main className="login">
     <section className="login-left"><div className="login-content">
-      <div className="login-brand"><img src="/logo-naramob-wide.png" alt="NARAMOB" /></div>
+      <div className="login-brand">
+        <img src="/logo-naramob-wide.png" alt="NARAMOB" />
+        <small>Insurance Portal</small>
+      </div>
       <form onSubmit={event => {
         event.preventDefault()
         if (username.trim() === demoAccount.username && password === demoAccount.password) login(remember)
         else setError('Username atau password salah.')
       }}>
-        <h1>Masuk ke E-Claim</h1><p>Masuk untuk meninjau dan memutuskan klaim kendaraan.</p>
+        <h1>Selamat Datang</h1><p>Masuk untuk meninjau dan memutuskan klaim kendaraan.</p>
         <label htmlFor="username">Username</label>
         <input id="username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} />
         <label htmlFor="password">Password</label>

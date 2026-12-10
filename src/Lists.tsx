@@ -22,15 +22,65 @@ function Table({ headings, widths, children, className = '' }: { headings: strin
   </colgroup><thead><tr>{headings.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
 }
 
+const months: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, Mei: 4, Jun: 5, Jul: 6, Agu: 7, Sep: 8, Okt: 9, Nov: 10, Des: 11 }
+const leadBuckets = [
+  { key: 'same', label: 'Same Day', soft: false },
+  { key: '1d', label: '1 Day', soft: false },
+  { key: '2d', label: '2 Day', soft: false },
+  { key: '3d', label: '3 Day', soft: true },
+  { key: 'gt3', label: '> 3 Day', soft: true },
+] as const
+
+function parseSubmittedDate(submitted: string) {
+  const [day, mon, year] = submitted.split(' ')
+  return Date.UTC(Number(year), months[mon] ?? 0, Number(day))
+}
+
+function leadBucketKey(claim: Claim) {
+  const start = parseSubmittedDate(claim.submitted)
+  const endDate = claim.decision.status === 'pending' ? new Date('2026-11-24T12:00:00+07:00') : new Date(claim.decision.at)
+  const end = Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate())
+  const days = Math.max(0, Math.round((end - start) / 86_400_000))
+  if (days === 0) return 'same'
+  if (days === 1) return '1d'
+  if (days === 2) return '2d'
+  if (days === 3) return '3d'
+  return 'gt3'
+}
+
 export function Dashboard({ claims }: { claims: Claim[] }) {
   const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => c.decision.status === card.status).length }))
   const cards = [{ status: 'total', label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
+  const leadCounts = leadBuckets.map(bucket => ({ ...bucket, count: claims.filter(c => leadBucketKey(c) === bucket.key).length }))
+  const yMax = Math.max(4, Math.ceil(Math.max(...leadCounts.map(b => b.count)) / 2) * 2)
+  const yTicks = [yMax, yMax / 2, 0]
   return <>
     <Heading eyebrow="Ringkasan portal" title="Dashboard" text="Pantau pengajuan dan kelola keputusan klaim kendaraan." aside={<span className="calendar"><CalendarDays size={15}/> November 2026</span>}/>
     <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <section className="card metric" key={status}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></section>)}</div>
-    <div className="summary"><section className="card chart"><div className="section-head"><h2>Distribusi status klaim</h2><small>Semua pengajuan</small></div>
-      {groups.map(({ status, label, count }) => <div className="chart-row" key={status}><span>{status === 'pending' ? 'Need approval' : label}</span><div className="track"><div className={status.toLowerCase()} style={{width: (count / claims.length * 100) + '%'}}/></div><b>{count}</b></div>)}
-      <div className="axis">{Array.from({length: claims.length + 1}, (_, i) => <span key={i}>{i}</span>)}</div>
+    <div className="summary"><section className="card lead-chart">
+      <div className="lead-head">
+        <div>
+          <div className="lead-title"><h2>Lead Time</h2><span className="lead-pill">Semua status</span></div>
+          <p>Distribusi waktu penanganan klaim berdasarkan kategori status di atas ({claims.length} pengajuan).</p>
+        </div>
+        <span className="lead-legend"><i />Total Pengajuan</span>
+      </div>
+      <div className="lead-plot">
+        <div className="lead-yaxis">{yTicks.map(t => <span key={t}>{t}</span>)}</div>
+        <div className="lead-bars">
+          <div className="lead-grid">{yTicks.map(t => <span key={t} />)}</div>
+          {leadCounts.map(({ key, label, count, soft }) => (
+            <div className="lead-col" key={key}>
+              <div className="lead-bar-area">
+                <div className={'lead-bar' + (soft ? ' soft' : '')} style={{ height: (count / yMax * 100) + '%' }}>
+                  <span>{count}</span>
+                </div>
+              </div>
+              <span className="lead-label">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </section></div>
     <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="/pengajuan" onClick={navigateLink}>Lihat pengajuan <ArrowRight size={13}/></a></header>
       <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','Status','Aksi']} widths={[15.1,13.8,16,16.9,15.6,22.6]} className="recent">
