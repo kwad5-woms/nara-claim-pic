@@ -44,8 +44,8 @@ function leadBucketKey(claim: Claim) {
 }
 
 export function Dashboard({ claims }: { claims: Claim[] }) {
-  const [selectedStatus, setSelectedStatus] = useState<ClaimStatus | 'total'>('total')
-  const filteredClaims = claims.filter(claim => selectedStatus === 'total' || claimStatus(claim) === selectedStatus)
+  const [selectedStatus, setSelectedStatus] = useState<ClaimStatus>('pending')
+  const filteredClaims = claims.filter(claim => claimStatus(claim) === selectedStatus)
   const selectedLabel = statusCards.find(card => card.status === selectedStatus)?.label ?? 'Semua status'
   const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => claimStatus(c) === card.status).length }))
   const cards = [{ status: 'total' as const, label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
@@ -53,7 +53,7 @@ export function Dashboard({ claims }: { claims: Claim[] }) {
   const yMax = Math.max(4, Math.ceil(Math.max(...leadCounts.map(b => b.count)) / 2) * 2)
   const yTicks = [yMax, yMax / 2, 0]
   return <>
-    <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <button type="button" className="card metric" key={status} aria-pressed={selectedStatus === status} onClick={() => setSelectedStatus(status)}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></button>)}</div>
+    <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <button type="button" className="card metric" key={status} disabled={status === 'total'} aria-pressed={selectedStatus === status} onClick={() => { if (status !== 'total') setSelectedStatus(status) }}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></button>)}</div>
     <div className="summary"><section className="card lead-chart">
       <div className="lead-head">
         <div>
