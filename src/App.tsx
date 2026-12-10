@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { History, Inbox, LayoutDashboard, LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { ChevronDown, History, Inbox, LayoutDashboard, LogOut, UserRound } from 'lucide-react'
 import Login from './Login'
 import { Dashboard, HistoryPage, InboxPage } from './Lists'
 import Detail from './Detail'
@@ -68,7 +68,15 @@ export default function App() {
     </nav>
     <div className="account"><div className="identity"><span className="tile gray"><UserRound/></span><div><b>{demoAccount.name}</b><small>{demoAccount.role}</small></div></div>
     </div></aside>
-    <div className="workspace"><header className="topbar"><div>Insurance Portal <span>/</span> <b>{title}</b></div><div className="topbar-user"><span className="demo-tag"><ShieldCheck size={13}/>Mode demo</span><span className="tile gray" title={demoAccount.name}><UserRound/></span></div></header>
+    <div className="workspace">
+      <header className="topbar">
+        <div>Insurance Portal <span>/</span> <b>{title}</b></div>
+        <a className="topbar-user" href="/profil" onClick={navigateLink} aria-label={'Profil ' + demoAccount.name}>
+          <span className="user-avatar"><UserRound size={19} /></span>
+          <span className="user-info"><b>{demoAccount.name}</b><small>{demoAccount.role}</small></span>
+          <ChevronDown className="user-chevron" size={14} />
+        </a>
+      </header>
       <main className="workspace-content">
         {selected && selected.detail ? <Detail key={selected.id} claim={selected} detail={selected.detail} finalize={finalize}/> :
           page === 'pengajuan' ? <InboxPage claims={claims}/> :

@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Check, Clock3, FileText, ListFilter, RotateCcw, Search, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, Check, Clock3, FileText, ListFilter, RotateCcw, Search, ShieldCheck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { inQueue } from './fixtures'
 import { navigateLink } from './router'
@@ -49,19 +49,21 @@ function leadBucketKey(claim: Claim) {
 }
 
 export function Dashboard({ claims }: { claims: Claim[] }) {
+  const [selectedStatus, setSelectedStatus] = useState<Claim['decision']['status'] | 'total'>('total')
+  const filteredClaims = claims.filter(claim => selectedStatus === 'total' || claim.decision.status === selectedStatus)
+  const selectedLabel = statusCards.find(card => card.status === selectedStatus)?.label ?? 'Semua status'
   const groups = statusCards.map(card => ({ ...card, count: claims.filter(c => c.decision.status === card.status).length }))
-  const cards = [{ status: 'total', label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
-  const leadCounts = leadBuckets.map(bucket => ({ ...bucket, count: claims.filter(c => leadBucketKey(c) === bucket.key).length }))
+  const cards = [{ status: 'total' as const, label: 'Total Claim', note: 'Seluruh klaim dalam portal', count: claims.length, icon: FileText }, ...groups]
+  const leadCounts = leadBuckets.map(bucket => ({ ...bucket, count: filteredClaims.filter(c => leadBucketKey(c) === bucket.key).length }))
   const yMax = Math.max(4, Math.ceil(Math.max(...leadCounts.map(b => b.count)) / 2) * 2)
   const yTicks = [yMax, yMax / 2, 0]
   return <>
-    <Heading eyebrow="Ringkasan portal" title="Dashboard" text="Pantau pengajuan dan kelola keputusan klaim kendaraan." aside={<span className="calendar"><CalendarDays size={15}/> November 2026</span>}/>
-    <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <section className="card metric" key={status}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></section>)}</div>
+    <div className="metrics">{cards.map(({ status, label, count, icon: Icon, note }) => <button type="button" className="card metric" key={status} aria-pressed={selectedStatus === status} onClick={() => setSelectedStatus(status)}><div><span>{label}</span><span className={'tile ' + status.toLowerCase()}><Icon size={16}/></span></div><strong>{count}</strong><small>{note}</small></button>)}</div>
     <div className="summary"><section className="card lead-chart">
       <div className="lead-head">
         <div>
-          <div className="lead-title"><h2>Lead Time</h2><span className="lead-pill">Semua status</span></div>
-          <p>Distribusi waktu penanganan klaim berdasarkan kategori status di atas ({claims.length} pengajuan).</p>
+          <div className="lead-title"><h2>Lead Time</h2><span className="lead-pill">{selectedLabel}</span></div>
+          <p>Distribusi waktu penanganan klaim berdasarkan kategori status di atas ({filteredClaims.length} pengajuan).</p>
         </div>
         <span className="lead-legend"><i />Total Pengajuan</span>
       </div>
@@ -84,7 +86,8 @@ export function Dashboard({ claims }: { claims: Claim[] }) {
     </section></div>
     <section className="card table-card"><header className="table-head compact"><h2>Klaim terbaru</h2><a href="/pengajuan" onClick={navigateLink}>Lihat pengajuan <ArrowRight size={13}/></a></header>
       <Table headings={['No. klaim','Tanggal masuk','Pemohon','Kendaraan','Status','Aksi']} widths={[15.1,13.8,16,16.9,15.6,22.6]} className="recent">
-        {claims.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={c.decision.status}/></td><td>{inQueue(c) ? <DetailLink claim={c}/> : '—'}</td></tr>)}
+        {filteredClaims.map(c => <tr key={c.id}><td className="id">{c.id}</td><td>{c.submitted}</td><td className="applicant">{c.applicant}</td><td>{c.vehicle}</td><td><Badge status={c.decision.status}/></td><td>{inQueue(c) ? <DetailLink claim={c}/> : '—'}</td></tr>)}
+        {!filteredClaims.length && <tr><td colSpan={6} className="empty">Tidak ada klaim dengan status {selectedLabel}.</td></tr>}
       </Table>
     </section>
   </>
@@ -106,7 +109,7 @@ export function InboxPage({ claims }: { claims: Claim[] }) {
   const rows = pending.filter(c => (vehicle === 'Semua kendaraan' || c.vehicle === vehicle) && (c.id + ' ' + c.applicant).toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     <Heading eyebrow="Antrean klaim" title="Pengajuan Masuk" text="Tinjau pengajuan yang menunggu keputusan PIC Insurance."/>
-    <section className="card inbox-note"><span className="tile"><ShieldCheck/></span><div><b>Hanya klaim berstatus VALID</b><p>Klaim yang sudah diputuskan otomatis berpindah ke Riwayat Keputusan.</p></div></section>
+    <section className="card inbox-note"><span className="tile"><ShieldCheck/></span><div><b>Hanya klaim berstatus VALID</b><p>Klaim yang sudah diputuskan otomatis berpindah ke Claim History.</p></div></section>
     <section className="card table-card"><header className="table-head"><h2>Daftar pengajuan</h2><div className="controls">
       <label className="search"><Search size={16}/><input aria-label="Cari nomor klaim atau pemohon" placeholder="Cari nomor klaim atau pemohon" value={query} onChange={e => setQuery(e.target.value)}/></label>
       <Filter key={resetKey} label="Filter" name="Kendaraan" value={vehicle} options={['Semua kendaraan', ...new Set(pending.map(c => c.vehicle))]} change={setVehicle}/>
